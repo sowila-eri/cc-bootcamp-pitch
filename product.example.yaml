@@ -1,0 +1,75 @@
+# cc-bootcamp-pitch 入力サンプル
+# このファイルをコピーして product.yaml を作り、内容を書き換える
+#
+# 入力仕様の正本は docs/INPUT-SPEC.md
+# 各フィールドの必須/任意・制約・使われ方は INPUT-SPEC.md を参照
+
+meta:
+  # 講座・ブートキャンプ等のとき任意: trust スライドの主役を「伴走担当者」に固定（INPUT-SPEC / slides.prompt 参照）
+  # product_kind: info_education
+  # スタイルプリセット（DESIGN-SPEC.md § 3 参照）
+  # 候補: stripe / apple / google / mckinsey / notion / figma / canva / netflix / nike / muji
+  style: stripe
+  preset: video-slide        # 16:9。他に thumbnail / sns-square / sns-story
+  output_name: bootcamp_v1   # 省略時は商品名から自動生成
+
+  # 訴求軸（任意・通常は省略推奨）
+  # 省略すると POSITIONING-SPEC.md に基づいて自動検出される
+  # 明示指定したい場合のみ以下を有効化:
+  # positioning:
+  #   primary_angle: skill_acquisition   # POSITIONING-SPEC § 3 の key
+  #   secondary_angle: efficiency        # 任意
+
+product:
+  name: "Claude Code 実務活用ブートキャンプ"
+  catchphrase: "AIエンジニアリングを30日で身につける"
+  price: "298,000円（税込）"
+  duration: "30日間 / オンライン"
+  format: "週2回のライブ講義 + 個別添削 + Slackコミュニティ"
+
+target:
+  who: "ノーコード経験者・初級エンジニア"
+  pain_points:
+    - "AIツールを試したが業務に活かせていない"
+    - "Claude Code を使いこなせず学習が止まっている"
+    - "実務で本当に役立つ自動化が作れない"
+  desired_outcome: "業務の自動化スクリプトを自分で組めるようになる"
+
+offer:
+  unique_value: "Claude Code を使った実務直結のプロジェクト構築を、最短ルートで習得"
+  curriculum:
+    - "Week 1: Claude Code 基礎・環境構築"
+    - "Week 2: スプシ・API連携の自動化スクリプト"
+    - "Week 3: スライド・ドキュメント自動生成"
+    - "Week 4: 自分の業務に合わせたツール構築"
+  bonuses:
+    - "実務テンプレ集 50本"
+    - "卒業後3ヶ月のSlackサポート"
+    - "個別キャリア相談1回"
+  guarantee: "30日間 全額返金保証"
+
+testimonials:
+  - name: "Aさん（営業職）"
+    result: "顧客リストの整形作業が週8時間 → 週30分に短縮"
+  - name: "Bさん（マーケター）"
+    result: "レポート作成を完全自動化、月20時間の工数削減"
+
+instructor:
+  # name / background / achievements は「実際に伴走・指導する人」を主に書く（info_education 時）
+  name: "（講師名）"
+  background: "Claude Code 公式トレーナー / 実務開発10年"
+  achievements:
+    - "受講生300名超"
+    - "企業研修導入実績20社"
+  # organization_credibility: "（例）○○株式会社 代表 △△ — 主催の一行"
+
+cta:
+  deadline: "2026-05-31 まで"
+  method: "公式LINE → 申込フォーム"
+  url: "https://example.com/apply"
+
+extra_sections:
+  - title: "よくある質問"
+    bullets:
+      - "Q: 完全初心者でも大丈夫ですか？ → A: ノーコード経験があれば問題なし"
+      - "Q: 仕事しながら受講できますか？ → A: 録画提供あり、平均週8時間"
