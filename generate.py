@@ -38,12 +38,22 @@ DETECT_PROMPT_PATH = ROOT / "prompts" / "detect_positioning.prompt.md"
 OUTPUT_DIR = ROOT / "output"
 DEFAULT_INPUT = ROOT / "product.yaml"
 
-def _resolve_cc_slides() -> tuple[Path, Path]:
-    """cc-slides ルートと generate.js。**既存運用優先**: 親隣 ../cc-slides → 無ければ vendor/cc-slides"""
+# 画像生成エンジン選択。cc-slides 配下の新規ファイルを切替で呼び分ける。
+# - gemini25: gemini-2.5-flash-image（安定版・推奨デフォルト）
+# - gemini3:  gemini-3-pro-image-preview（プレビュー・503頻発）
+ENGINE_FILES = {
+    "gemini25": "generate.gemini25.js",
+    "gemini3": "generate.js",
+}
+DEFAULT_ENGINE = "gemini25"
+
+
+def _resolve_cc_slides(engine_file: str = "generate.js") -> tuple[Path, Path]:
+    """cc-slides ルートと指定エンジンのパス。**既存運用優先**: 親隣 ../cc-slides → 無ければ vendor/cc-slides"""
     sibling = ROOT.parent / "cc-slides"
     bundled = ROOT / "vendor" / "cc-slides"
-    sibling_engine = sibling / "slides" / "engine" / "generate.js"
-    bundled_engine = bundled / "slides" / "engine" / "generate.js"
+    sibling_engine = sibling / "slides" / "engine" / engine_file
+    bundled_engine = bundled / "slides" / "engine" / engine_file
 
     if sibling_engine.is_file():
         return sibling, sibling_engine
@@ -53,7 +63,7 @@ def _resolve_cc_slides() -> tuple[Path, Path]:
     return sibling, sibling_engine
 
 
-CC_SLIDES, CC_ENGINE = _resolve_cc_slides()
+CC_SLIDES, CC_ENGINE = _resolve_cc_slides(ENGINE_FILES[DEFAULT_ENGINE])
 
 # STORY-SPEC.md §2（standard）と同期。検証は枚数中心（Claude が section 名を返さないため）。
 REQUIRED_SECTIONS_STANDARD = [
@@ -320,7 +330,18 @@ def main():
     parser = argparse.ArgumentParser(description="販売スライド画像自動生成")
     parser.add_argument("--input", type=Path, default=DEFAULT_INPUT, help="入力YAML（既定: product.yaml）")
     parser.add_argument("--dry-run", action="store_true", help="image-design.jsonの生成までで停止（cc-slidesを呼ばない）")
+    parser.add_argument(
+        "--engine",
+        choices=sorted(ENGINE_FILES.keys()),
+        default=DEFAULT_ENGINE,
+        help=f"画像生成エンジン（既定: {DEFAULT_ENGINE}）。gemini25=安定版 / gemini3=プレビュー（503頻発）",
+    )
     args = parser.parse_args()
+
+    # --engine でcc-slidesエンジンを再解決
+    global CC_SLIDES, CC_ENGINE
+    CC_SLIDES, CC_ENGINE = _resolve_cc_slides(ENGINE_FILES[args.engine])
+    print(f"⚙️  画像生成エンジン: {args.engine} ({ENGINE_FILES[args.engine]})")
 
     load_dotenv(ROOT / ".env")
     if not os.getenv("ANTHROPIC_API_KEY"):
