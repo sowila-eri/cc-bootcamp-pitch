@@ -1,13 +1,13 @@
 # 本質のClaude Code 完全攻略 7dayブートキャンプ — 確定入力
-# 訴求軸: beginner_safe（Q8 で選択） / スタイル: stripe
+# 訴求軸: early_adopter（Q8 で選択） / スタイル: google（Q7）
 
 meta:
-  style: stripe
+  style: google
   preset: video-slide
   output_name: claude_code_7day_bootcamp
   product_kind: info_education
   positioning:
-    primary_angle: beginner_safe
+    primary_angle: early_adopter
 
 product:
   name: "本質のClaude Code完全攻略 7dayブートキャンプ"
