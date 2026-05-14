@@ -159,3 +159,84 @@ problem → empathy → risk → market → solution → differentiator → trus
 | 「訴求を変えたい」 | `product.yaml` の `meta.positioning.primary_angle` を変更 → 再生成 |
 | 「文体変えたい」 | `prompts/slides.prompt.md` を編集 → 再生成 |
 | 「構成変えたい」 | `docs/STORY-SPEC.md` を更新 → 関連ファイル追従 |
+
+---
+
+## セッション引き継ぎ（2026-05-15 未明）
+
+### 現在の作業状態
+
+**作業モード：AI Studio 手動生成中**（API 503 多発のため）
+
+| 項目 | 内容 |
+|---|---|
+| 使用モデル | `gemini-3.1-flash-image-preview`（AI Studio） |
+| 出力フォルダ | `output/claude_code_7day_bootcamp_20260514_215652/` |
+| image-design.json | 生成済み（15枚分） |
+| 手順書 | `output/claude_code_7day_bootcamp_20260514_215652/manual_procedure.md` |
+
+### スライド生成状況
+
+| スライド | 状態 | 備考 |
+|---|---|---|
+| slide-1〜3 | ✅ 完了 | 旧プロンプト形式（前の会話リセット文なし） |
+| slide-4〜13 | ✅ 完了 | 修正版プロンプト適用済み |
+| **slide-14** | ⚠️ **保留** | `cta.deadline` の文言が誤り → 要確認・修正後に再生成 |
+| slide-15 | ❌ 未生成 | slide-14 完了後に実施 |
+
+### slide-14 の課題（最優先で対応）
+
+`product.yaml` の `cta.deadline: "説明会終了後のみお申し込みいただけます"` という文言が、元の商品情報にはなかった可能性がある。ユーザーに正しい締め切り・申込タイミングを確認してから `product.yaml` を修正し、slide-14 を再生成すること。
+
+確認項目：
+- `cta.deadline`：正しい締め切り文言は何か？
+- `cta.method`：申込方法は合っているか？
+- `cta.url`：正しいURLか？
+
+### 今セッションで行った主な変更
+
+**`product.yaml`**
+- `target.desired_outcome`：「自分の用事」→「自分のシステム」に修正
+- `instructor.achievements`：佐藤将司本人の実績のみに絞る（2項目）
+- `instructor.provider`：みかみ（アドネス社）の情報を新フィールドに分離
+
+**`prompts/slides.attack.prompt.md`**
+- 絶対条件に文字数制限（main 20字・sub 30字・other 15字）を追加
+- タイポグラフィポスター契約（attack_hook/speed/future/decision に適用）
+- attack_compare 2ゾーン比較契約を追加
+- attack_proof で佐藤将司とみかみの混在禁止を明示
+- 語彙ルール（「用事」「もの」等の曖昧語禁止）を追加
+
+**`cc-slides/slides/engine/` に追加した新エンジンファイル（cc-slides 本体は無傷）**
+- `generate.gemini31.js`：gemini-3.1-flash-image-preview（並列・タイムアウト・リトライ付き）
+- `generate.gemini25.js`：gemini-2.5-flash-image（安定版・正方形）
+- `generate.imagen4.js`：imagen-4.0-fast-generate-001（REST API・AbortSignal）
+- `generate.manual.js`：AI Studio 用日本語手順書エクスポート
+
+**`generate.py`**
+- `--engine` フラグ追加（gemini31 が既定）
+- `load_dotenv(..., override=True)` に修正（環境変数の空値上書き対策）
+- `--engine manual` 時は PNG 検証をスキップ
+
+**`docs/INPUT-SPEC.md` / `product.example.yaml`**
+- `desired_outcome` の曖昧語禁止を明記
+- `instructor.provider` フィールドを追加・混在禁止ルールを追記
+
+### Git チェックポイント
+
+| タグ | 状態 |
+|---|---|
+| `checkpoint/11-slides-before-15` | 11枚構成 |
+| `checkpoint/15-slides-attack` | 15枚Attack構成 |
+| `checkpoint/gemini25-migration` | gemini25 移行 |
+| **次にやること** | slide-14 修正→15 完了後に `checkpoint/manual-session-complete` タグを打つ |
+
+### 次セッションでやること
+
+1. ユーザーに `cta.deadline` / `cta.method` / `cta.url` の正しい内容を確認
+2. `product.yaml` の cta セクションを修正
+3. slide-14 を再生成（手順書から）
+4. slide-15 を生成
+5. 全15枚を確認・必要なら差し替え
+6. コミット＆タグ（`checkpoint/manual-session-complete`）
+7. DESKTOP-HANDOFF.md を更新

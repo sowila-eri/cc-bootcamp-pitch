@@ -33,6 +33,8 @@ target:
     - "AIツールを試したが業務に活かせていない"
     - "Claude Code を使いこなせず学習が止まっている"
     - "実務で本当に役立つ自動化が作れない"
+  # ⚠️ desired_outcome は「システム」「自動化」「スキル」など具体語で書く。
+  # 「用事」「もの」「いろいろ」など曖昧な語は使わない（スライドの文言に直接影響する）。
   desired_outcome: "業務の自動化スクリプトを自分で組めるようになる"
 
 offer:
@@ -55,13 +57,20 @@ testimonials:
     result: "レポート作成を完全自動化、月20時間の工数削減"
 
 instructor:
-  # name / background / achievements は「実際に伴走・指導する人」を主に書く（info_education 時）
+  # ⚠️ name / background / achievements は「実際に受講生に伴走・指導する人」だけを書く。
+  # 提供元（主宰・運営会社）の情報は必ず下の provider に分離する（混在するとスライドで誰の実績か不明になる）。
   name: "（講師名）"
   background: "Claude Code 公式トレーナー / 実務開発10年"
   achievements:
+    # ⚠️ 講師本人の実績のみ。2項目以内・数字か固有名詞で締める。
     - "受講生300名超"
     - "企業研修導入実績20社"
-  # organization_credibility: "（例）○○株式会社 代表 △△ — 主催の一行"
+
+  # 提供元が講師と別人の場合のみ記入（任意）
+  # provider:
+  #   name: "○○株式会社 代表 △△"
+  #   role: "コンテンツ・事業の提供元"
+  #   credibility: "教育事業で〇〇名規模の運営実績"
 
 cta:
   deadline: "2026-05-31 まで"

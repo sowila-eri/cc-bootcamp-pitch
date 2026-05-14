@@ -39,13 +39,18 @@ OUTPUT_DIR = ROOT / "output"
 DEFAULT_INPUT = ROOT / "product.yaml"
 
 # 画像生成エンジン選択。cc-slides 配下の新規ファイルを切替で呼び分ける。
-# - gemini25: gemini-2.5-flash-image（安定版・推奨デフォルト）
-# - gemini3:  gemini-3-pro-image-preview（プレビュー・503頻発）
+# - imagen4:  imagen-4.0-fast-generate-001（GA安定版・16:9◎・日本語△）
+# - gemini31: gemini-3.1-flash-image-preview（日本語◎・16:9◎・プレビューだが新世代）
+# - gemini25: gemini-2.5-flash-image（安定版だが正方形固定・日本語文字化け）
+# - gemini3:  gemini-3-pro-image-preview（旧プレビュー・503頻発）
 ENGINE_FILES = {
+    "imagen4": "generate.imagen4.js",
+    "gemini31": "generate.gemini31.js",
     "gemini25": "generate.gemini25.js",
     "gemini3": "generate.js",
+    "manual": "generate.manual.js",
 }
-DEFAULT_ENGINE = "gemini25"
+DEFAULT_ENGINE = "gemini31"
 
 
 def _resolve_cc_slides(engine_file: str = "generate.js") -> tuple[Path, Path]:
@@ -343,7 +348,7 @@ def main():
     CC_SLIDES, CC_ENGINE = _resolve_cc_slides(ENGINE_FILES[args.engine])
     print(f"⚙️  画像生成エンジン: {args.engine} ({ENGINE_FILES[args.engine]})")
 
-    load_dotenv(ROOT / ".env")
+    load_dotenv(ROOT / ".env", override=True)
     if not os.getenv("ANTHROPIC_API_KEY"):
         sys.exit("❌ ANTHROPIC_API_KEY が設定されていません。.env を確認してください")
 
@@ -410,6 +415,12 @@ def main():
         return
 
     run_cc_slides(design_path, output_subdir)
+    if args.engine == "manual":
+        manual_md = output_subdir / "manual_procedure.md"
+        print(f"📘 手動手順書: {manual_md}")
+        print(f"💡 確認: open {manual_md}")
+        print("💡 AI Studio で各プロンプトを実行し、生成PNGを slides/ に保存してください")
+        return
     verify_output(output_subdir, len(images), design_path)
     print(f"🎉 出力完了: {output_subdir}/slides/")
     print("💡 確認: open " + str(output_subdir / "slides"))

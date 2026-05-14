@@ -72,9 +72,17 @@
 | キー | 必須 | 型 | 制約 |
 |------|------|-----|------|
 | `purpose` | ✅ | string | このスライドが果たす役割。**品質を決定的に左右する** |
-| `text.main` | ✅ | string | 30字以内 |
-| `text.sub` | 任意 | string | 40字以内 |
-| `text.other` | ✅ | array of string | 0〜4項目、各60字以内 |
+| `text.main` | ✅ | string | Standard: 30字以内 / **Attack: 20字以内** |
+| `text.sub` | 任意 | string | Standard: 40字以内 / **Attack: 30字以内** |
+| `text.other` | ✅ | array of string | Standard: 0〜4項目・各60字以内 / **Attack: 0〜3項目・各15字以内** |
+
+> **Attack モードは余白優先のポスター設計**のため、上記の通り字数を強く絞る。1スライド合計90字以内を目安。
+> 例外:
+> - `images[0,6,7,14]`（attack_hook / speed / future / decision）: タイポグラフィポスター契約のため `other` 最大1項目（0推奨）
+> - `images[8]`（attack_compare）: 2ゾーン比較契約のため `other` 2項目必須・各20字以内（プレフィックス含む）
+> - `images[11]`（attack_price）: 4ゾーン契約のため `other` 4項目必須・各25字以内まで許容
+>
+> 詳細は `prompts/slides.attack.prompt.md`。
 
 #### images[8]（Standard・`price`）のレイアウト契約（再現性）
 

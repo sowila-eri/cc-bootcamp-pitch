@@ -52,7 +52,7 @@ extra_sections: # 任意
 |------|------|-----|------|---------|
 | `target.who` | ✅ | string | ターゲット像1文 | problem / empathy のトーン決定 |
 | `target.pain_points` | ✅ | list[string] | 3〜5項目 | problem / empathy / risk |
-| `target.desired_outcome` | ✅ | string | 受講後の理想像 | offer の中核素材 |
+| `target.desired_outcome` | ✅ | string | 受講後の理想像。**「システム」「自動化」「スキル」など具体語で書く。「用事」「もの」などの曖昧語は禁止** | offer の中核素材 |
 
 ### `offer`（必須）
 
@@ -76,10 +76,14 @@ extra_sections: # 任意
 |------|------|-----|---------|
 | `instructor.name` | ✅ | string | trust の **巨大タイトル（主役の名前）** |
 | `instructor.background` | ✅ | string | trust のサブタイトル |
-| `instructor.achievements` | ✅ | list[string] | trust の bullets |
-| `instructor.organization_credibility` | 任意 | string | 主催会社・代表名など **権威の補足を1文**（`meta.product_kind: info_education` 時、主宰と伴走講師が別のときに利用。trust で **主役の下に小さく** |
+| `instructor.achievements` | ✅ | list[string] | **講師本人の実績のみ**。2項目以内・数字か固有名詞で着地 |
+| `instructor.provider.name` | 任意 | string | コンテンツ提供元の名前（講師と別人の場合） |
+| `instructor.provider.role` | 任意 | string | 提供元の役割（例：「コンテンツ・事業の提供元」） |
+| `instructor.provider.credibility` | 任意 | string | 提供元の実績（例：「教育事業で6,000名規模の運営実績」） |
 
-`meta.product_kind: info_education` のとき、**`instructor.name` は「実際に受講中に伴走・指導する人」**に置く。主宰・運営の名前は **`organization_credibility`** に分離するのが推奨（仕様詳細は `prompts/slides.prompt.md`、`docs/HEARING-SPEC.md`）。
+> ⚠️ **混在禁止ルール**: `instructor.achievements` には**講師本人の実績だけ**を書く。提供元（主宰・運営会社）の実績は必ず `instructor.provider` に分離する。混在するとスライドで誰の実績か分からなくなる。
+
+`meta.product_kind: info_education` のとき、**`instructor.name` は「実際に受講中に伴走・指導する人」**に置く。主宰・運営の名前は **`instructor.provider`** に分離する（必須）。
 
 ### `cta`（必須）
 
