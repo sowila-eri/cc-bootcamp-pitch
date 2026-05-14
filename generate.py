@@ -39,16 +39,20 @@ OUTPUT_DIR = ROOT / "output"
 DEFAULT_INPUT = ROOT / "product.yaml"
 
 # 画像生成エンジン選択。cc-slides 配下の新規ファイルを切替で呼び分ける。
-# - imagen4:  imagen-4.0-fast-generate-001（GA安定版・16:9◎・日本語△）
-# - gemini31: gemini-3.1-flash-image-preview（日本語◎・16:9◎・プレビューだが新世代）
-# - gemini25: gemini-2.5-flash-image（安定版だが正方形固定・日本語文字化け）
-# - gemini3:  gemini-3-pro-image-preview（旧プレビュー・503頻発）
+#
+# 推奨フロー: gemini31 → 失敗スライドは regenerate_slide.py → それでも駄目なら manual
+#
+# - gemini31: gemini-3.1-flash-image-preview（推奨・日本語◎・16:9◎・混雑時503あり）
+# - gemini25: gemini-2.5-flash-image（安定だが正方形固定・日本語文字化け。緊急逃げ道）
+# - gemini3:  gemini-3-pro-image-preview（旧プレビュー・503頻発・非推奨）
+# - manual:   AI Studio 用日本語手順書を出力（API完全不通時の最終手段）
+# - imagen4:  imagen-4.0-fast-generate-001（速いが日本語・デザイン指示が全滅。このプロジェクト不向き・使用禁止）
 ENGINE_FILES = {
-    "imagen4": "generate.imagen4.js",
     "gemini31": "generate.gemini31.js",
     "gemini25": "generate.gemini25.js",
     "gemini3": "generate.js",
     "manual": "generate.manual.js",
+    "imagen4": "generate.imagen4.js",  # ⚠️ 非推奨：日本語テキスト全滅・プロンプト指示を無視する
 }
 DEFAULT_ENGINE = "gemini31"
 

@@ -52,7 +52,11 @@ cp product.example.yaml product.yaml   # 入力テンプレを複製
 python3 generate.py                     # 生成（output/ にPNG出力）
 python3 generate.py --dry-run           # 中間JSONまでで停止（cc-slides呼ばない）
 python3 generate.py --input other.yaml  # 入力ファイル指定
+python3 generate.py --engine manual     # AI Studio用日本語手順書を出力（API不通時）
+python3 regenerate_slide.py --design output/.../image-design.json --slide N --slides-dir output/.../slides
 ```
+
+**⚠️ 生成が失敗したときの対処フロー → `docs/OPERATION-GUIDE.md` を参照**
 
 ## プロジェクト構成
 
