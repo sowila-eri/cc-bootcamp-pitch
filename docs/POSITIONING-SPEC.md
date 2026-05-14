@@ -171,16 +171,16 @@ Claude は以下のJSONを返す:
 
 ## 5. 訴求のストーリーへの反映ルール
 
-検出された `primary_angle` は、`prompts/slides.prompt.md` に渡され、以下を切り替える:
+検出された `primary_angle` は、`prompts/slides.prompt.md`（Standard）または `prompts/slides.attack.prompt.md`（Attack）に渡され、以下を切り替える:
 
 | 影響範囲 | 切り替え内容 |
 |---------|------------|
 | 文体・トーン | 訴求軸の「文体微調整」を参照 |
 | セクション内容 | 訴求軸の「強化セクション」で内容の濃度調整 |
 | CTA | 訴求軸の「推奨CTA」を反映 |
-| 感情トリガー | problem/empathy/risk のフックを訴求軸に合わせる |
+| 感情トリガー | 各モードの序盤フックを訴求軸に合わせる |
 
-ただし **STORY-SPEC.md の10セクション順序は変更しない**。順序は普遍、内容と語り口だけが訴求軸で変わる。
+**ストーリーの順序**は訴求軸では変えない。**Standard** では `docs/STORY-SPEC.md` §2 の10セクション順が正本。**Attack** では同 §5 の15枚順が正本。訴求軸は **内容・語り口・強調** のみを変える。
 
 ---
 
@@ -190,9 +190,9 @@ Claude は以下のJSONを返す:
 
 ### 経路A: ヒアリング経由（推奨）
 
-HEARING-SPEC § 3.2「訴求確定フェーズ（Q8）」で確定する:
+HEARING-SPEC § 3.6「Q8 — 訴求軸の最終確認」で確定する:
 
-1. Q1〜Q7 で事実を全部集める
+1. Q0・Q-Δ・Q6.5・Q7 で事実・体裁が揃う
 2. Q8 で AI が推奨を提示 + 全選択肢を提示
 3. ユーザーが選択
 4. その選択を `meta.positioning.primary_angle` に書き込んで生成
@@ -227,7 +227,7 @@ Q8 で選ばれた訴求は **必ず `meta.positioning.primary_angle` に書き�
 1. **本ファイルを最初に更新**（辞書セクション 3.x に追加）
 2. 影響範囲:
    - `prompts/detect_positioning.prompt.md`: 検出候補に追加
-   - `prompts/slides.prompt.md`: 訴求別の文体・CTA調整に追加
+   - `prompts/slides.prompt.md` / `prompts/slides.attack.prompt.md`: 訴求別の文体・CTA調整に追加
    - `generate.py`: ALLOWED_ANGLES 定数に追加
 3. テスト生成して新訴求が選ばれるかを確認
 
@@ -240,5 +240,6 @@ Q8 で選ばれた訴求は **必ず `meta.positioning.primary_angle` に書き�
 | **POSITIONING-SPEC.md（本ドキュメント）** | 訴求軸の定義辞書・検出ルール |
 | `docs/HEARING-SPEC.md` | 訴求検出に必要な情報のヒアリング設計 |
 | `prompts/detect_positioning.prompt.md` | 検出を実行するプロンプト |
-| `prompts/slides.prompt.md` | 検出された訴求軸を反映してスライド生成 |
+| `prompts/slides.prompt.md` | Standard: 検出された訴求軸を反映してスライド生成 |
+| `prompts/slides.attack.prompt.md` | Attack: 同上（15枚・高テンポ） |
 | `generate.py` | 2ステップ（検出 → 生成）の処理フロー |

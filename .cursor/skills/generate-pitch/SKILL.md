@@ -42,6 +42,10 @@
 - 全必須項目が揃うまで繰り返す
 - **講座・ブートキャンプ・デジタルコンテンツ（情報プロダクト型）**のときは、`docs/HEARING-SPEC.md` §4 の **「情報・教育プロダクト」** に従い、**伴走する人 vs 主催・代表**を切り分けて `product.yaml` に反映（`meta.product_kind: info_education` / `instructor.organization_credibility`）
 
+**Q6.5 — スライドの「立ち方」（`meta.sales_mode`）**:
+- HEARING-SPEC.md § 3.4 に従い、**standard（10+任意追加）** と **attack（15枚固定）** を平易な二択で確認
+- 確定後、`attack` なら `meta.sales_mode: attack` を `product.yaml` に書く
+
 **Q7 — スタイル選択**:
 - DESIGN-SPEC.md § 3 の表を提示
 - Q0 で既に言及があれば省略可
@@ -74,7 +78,8 @@ python3 generate.py
 | `ANTHROPIC_API_KEY が設定されていません` | .env未作成 or キー未記入 | `.env.example` をコピーしてキーを記入 |
 | `cc-slides エンジンが見つかりません` | ../cc-slides/ がない | cc-slides を別途配置するよう案内 |
 | `Claudeの応答がJSONとして解釈できませんでした（positioning detection）` | 検出応答破綻 | 再実行を促す。3回失敗したら detect_positioning.prompt.md を確認 |
-| `Claudeの応答がJSONとして解釈できませんでした（slides generation）` | スライド応答破綻 | 再実行を促す。3回失敗したら slides.prompt.md を確認 |
+| `Claudeの応答がJSONとして解釈できませんでした（slides generation）` | スライド応答破綻 | 再実行を促す。3回失敗したら該当モードのプロンプトを確認（`attack` なら `slides.attack.prompt.md`） |
+| `attack モードでは images は 15 要素必須` | Claude が15枚以外を返した | 再実行。改善するなら `prompts/slides.attack.prompt.md` の「絶対条件」を強調 |
 | `primary_angle=... が許可値外` | 検出が変な値を返した | 自動的に default（efficiency）にフォールバック。続行可 |
 | `meta.positioning.primary_angle=... は許可値外` | 手動指定ミス | POSITIONING-SPEC.md § 3 の key 一覧を提示 |
 | `不正な style` | meta.style の指定ミス | DESIGN-SPEC.md § 3 の許可値を提示 |
@@ -85,7 +90,8 @@ python3 generate.py
 | 要望 | 対応箇所 |
 |------|----------|
 | 文体・トーン変更 | `prompts/slides.prompt.md` |
-| スライド枚数増減 | `product.yaml` の `extra_sections` |
+| スライド枚数・構成 | `meta.sales_mode`（`standard` / `attack`）と `docs/STORY-SPEC.md` |
+| Standard のみ追加枚 | `product.yaml` の `extra_sections` |
 | デザインスタイル変更 | `product.yaml` の `meta.style` |
 | 構成順を変更 | `docs/STORY-SPEC.md` を起点に他正本へ伝搬 |
 | サイズ・形式変更 | `product.yaml` の `meta.preset` |

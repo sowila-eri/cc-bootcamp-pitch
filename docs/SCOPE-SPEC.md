@@ -17,8 +17,9 @@
 ## 2. IN-SCOPE（やること）
 
 - YAML入力からスライド画像（PNG）生成
-- 固定セールス構造（10セクション。詳細は `docs/STORY-SPEC.md`）
-- `extra_sections` による可変追加スライド（最大5枚）
+- **セールスモード**（`meta.sales_mode`、省略時 `standard`）
+  - **standard**: 固定10セクション + `extra_sections` 最大5枚（計10〜15枚）。詳細は `docs/STORY-SPEC.md` §2
+  - **attack**: 15枚固定の高テンポ導線（ライブ直後想定）。`extra_sections` は生成に使わない。詳細は `docs/STORY-SPEC.md` §5
 - スタイルプリセット選択（stripe / apple / mckinsey / notion / figma 等）
 - **訴求軸（ポジショニング）のヒアリング情報からの自動検出**（POSITIONING-SPEC.md）
 - **訴求軸の手動オーバーライド**（`meta.positioning.*`）

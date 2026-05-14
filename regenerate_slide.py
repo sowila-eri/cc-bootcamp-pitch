@@ -32,7 +32,7 @@ def main() -> None:
         "--slide",
         type=int,
         required=True,
-        help="1始まりのスライド番号（例: 9 → price）",
+        help="1始まりのスライド番号（standard なら最大15、attack なら15）",
     )
     parser.add_argument(
         "--slides-dir",

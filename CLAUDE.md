@@ -35,11 +35,13 @@
 | ストーリー設計（どんな心理導線で売るか） | `docs/STORY-SPEC.md` |
 | デザイン設計（どんな視覚で見せるか） | `docs/DESIGN-SPEC.md` |
 | 訴求検出プロンプト | `prompts/detect_positioning.prompt.md` |
-| スライド生成プロンプト（文体・トーン） | `prompts/slides.prompt.md` |
+| スライド生成プロンプト（文体・トーン） | `prompts/slides.prompt.md`（standard）/ `prompts/slides.attack.prompt.md`（attack） |
 | 実行手順 | `.cursor/skills/generate-pitch/SKILL.md` |
 
 機能追加・変更の提案を受けたら、まず `SCOPE-SPEC.md` を確認する。
 仕様変更は必ず正本を先に更新し、参照側を追従させる。
+
+**デスクトップ版 Claude Code への引き継ぎ**（現状・再開コマンド）: `docs/DESKTOP-HANDOFF.md`
 
 ## コマンド
 
@@ -71,10 +73,12 @@ cc-bootcamp-pitch/
 │   ├── HEARING-SPEC.md
 │   ├── POSITIONING-SPEC.md      # 訴求軸の定義辞書
 │   ├── STORY-SPEC.md
+│   ├── DESKTOP-HANDOFF.md   # デスクトップ版 Claude Code 引き継ぎ（現状・再開手順）
 │   └── DESIGN-SPEC.md
 ├── prompts/
 │   ├── detect_positioning.prompt.md  # 訴求検出プロンプト（Step 1）
-│   └── slides.prompt.md              # スライド生成プロンプト（Step 2）
+│   ├── slides.prompt.md              # Step 2（standard）
+│   └── slides.attack.prompt.md       # Step 2（attack・15枚固定）
 ├── output/                  # 生成物（gitignore）
 │   └── {商品名}_{YYYYMMDD}_{HHMMSS}/
 │       ├── image-design.json   # cc-slidesへの入力
@@ -104,16 +108,18 @@ output/{商品名}_{YYYYMMDD}_{HHMMSS}/slides/slide-N.png
 ```
 
 `meta.positioning.primary_angle` を YAML で指定すれば Step 1 はスキップ（手動オーバーライド）。
+`meta.sales_mode: attack` で Step 2 は **15枚固定**のプロンプト（`slides.attack.prompt.md`）を使用。
 
-## スライド構成（10枚 + 可変）
+## スライド構成
 
-順序固定。詳細は `docs/STORY-SPEC.md`:
+- **standard（既定）**: 10セクション + `extra_sections` 最大5（計10〜15枚）。順序は `docs/STORY-SPEC.md` §2。
+- **attack**: 15枚固定。`docs/STORY-SPEC.md` §5。`extra_sections` は生成に使わない。
+
+従来の一行フロー（standard）:
 
 ```
 problem → empathy → risk → market → solution → differentiator → trust → offer → price → cta
 ```
-
-可変: `extra_sections` で最大5枚まで追加（合計10〜15枚）。
 
 ## スタイルプリセット
 
@@ -136,16 +142,19 @@ problem → empathy → risk → market → solution → differentiator → trus
 2. AI が「商品情報をできるだけ細かく共有してください」と聞く（Q0）
 3. ユーザーが LP・メモ・資料をそのまま貼る
 4. AI が整理して不足だけ聞く（Q-Δ）
-5. AI がデザインスタイルを提示して選んでもらう（Q7）
-6. AI が訴求軸の推奨 + 8選択肢を提示して選んでもらう（Q8）
-7. `product.yaml` + `meta.positioning` が確定 → 生成実行
+5. AI が **standard / attack（15枚）** を平易な二択で確認（Q6.5）
+6. AI がデザインスタイルを提示して選んでもらう（Q7）
+7. AI が訴求軸の推奨 + 8選択肢を提示して選んでもらう（Q8）
+8. `product.yaml`（`meta.sales_mode`・`meta.positioning` 等）が確定 → 生成実行
 
 ## トリガー
 
 | ユーザーの発話 | 動作 |
 |--------------|------|
 | 「販売スライド作って」「ヒアリングしてください」 | SKILL.md 起動 → Q0 から開始 |
-| 「この情報でスライド作って」（情報を貼る） | Q0 として受け取り → AI整理 → Q-Δ → Q7 → Q8 |
+| 「この情報でスライド作って」（情報を貼る） | Q0 として受け取り → AI整理 → Q-Δ → Q6.5 → Q7 → Q8 |
+| 「15枚・ライブ直後向け」 | `meta.sales_mode: attack` を `product.yaml` に追記 → 再生成 |
+| 「いつもの構成に戻す」 | `meta.sales_mode` を削除または `standard` → 再生成 |
 | 「スタイル変えたい」 | `product.yaml` の `meta.style` を変更 → 再生成 |
 | 「訴求を変えたい」 | `product.yaml` の `meta.positioning.primary_angle` を変更 → 再生成 |
 | 「文体変えたい」 | `prompts/slides.prompt.md` を編集 → 再生成 |

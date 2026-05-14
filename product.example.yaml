@@ -5,8 +5,8 @@
 # 各フィールドの必須/任意・制約・使われ方は INPUT-SPEC.md を参照
 
 meta:
-  # 講座・ブートキャンプ等のとき任意: trust スライドの主役を「伴走担当者」に固定（INPUT-SPEC / slides.prompt 参照）
-  # product_kind: info_education
+  # スライドの立ち方（省略時は standard = 従来の10枚+任意追加）
+  # sales_mode: attack   # ライブ直後向け15枚固定（STORY-SPEC §5 / slides.attack.prompt.md）
   # スタイルプリセット（DESIGN-SPEC.md § 3 参照）
   # 候補: stripe / apple / google / mckinsey / notion / figma / canva / netflix / nike / muji
   style: stripe

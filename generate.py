@@ -11,7 +11,7 @@ YAML → 訴求検出（Claude） → スライド原稿生成（Claude） → c
   - 訴求軸の定義辞書: docs/POSITIONING-SPEC.md
   - デザイン: docs/DESIGN-SPEC.md
   - 訴求検出プロンプト: prompts/detect_positioning.prompt.md
-  - スライド生成プロンプト: prompts/slides.prompt.md
+  - スライド生成プロンプト: prompts/slides.prompt.md（standard）/ prompts/slides.attack.prompt.md（attack）
 
 このファイルは仕様の実装に責務を限定する。仕様変更時は正本を先に更新すること。
 
@@ -32,7 +32,8 @@ from anthropic import Anthropic
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).parent
-SLIDES_PROMPT_PATH = ROOT / "prompts" / "slides.prompt.md"
+SLIDES_PROMPT_STANDARD_PATH = ROOT / "prompts" / "slides.prompt.md"
+SLIDES_PROMPT_ATTACK_PATH = ROOT / "prompts" / "slides.attack.prompt.md"
 DETECT_PROMPT_PATH = ROOT / "prompts" / "detect_positioning.prompt.md"
 OUTPUT_DIR = ROOT / "output"
 DEFAULT_INPUT = ROOT / "product.yaml"
@@ -54,12 +55,16 @@ def _resolve_cc_slides() -> tuple[Path, Path]:
 
 CC_SLIDES, CC_ENGINE = _resolve_cc_slides()
 
-# STORY-SPEC.md と同期。変更時は正本を先に更新すること。
-REQUIRED_SECTIONS = [
+# STORY-SPEC.md §2（standard）と同期。検証は枚数中心（Claude が section 名を返さないため）。
+REQUIRED_SECTIONS_STANDARD = [
     "problem", "empathy", "risk", "market", "solution",
     "differentiator", "trust", "offer", "price", "cta",
 ]
 MAX_EXTRA = 5
+ATTACK_IMAGE_COUNT = 15
+
+ALLOWED_SALES_MODES = frozenset({"standard", "attack"})
+DEFAULT_SALES_MODE = "standard"
 
 # DESIGN-SPEC.md § 3 と同期。cc-slides の STYLES と完全一致させる。
 ALLOWED_STYLES = {
@@ -78,6 +83,21 @@ ALLOWED_ANGLES = {
 DEFAULT_ANGLE = "efficiency"  # 判定不能時のフォールバック（POSITIONING-SPEC § 4.3）
 
 
+def resolve_sales_mode(meta: dict) -> str:
+    """INPUT-SPEC: meta.sales_mode は standard / attack。省略時 standard。"""
+    if not meta:
+        return DEFAULT_SALES_MODE
+    raw = meta.get("sales_mode")
+    if raw is None or raw == "":
+        return DEFAULT_SALES_MODE
+    if not isinstance(raw, str):
+        print(f"⚠️  meta.sales_mode が文字列ではありません: {raw!r} → {DEFAULT_SALES_MODE}")
+        return DEFAULT_SALES_MODE
+    key = raw.strip().lower()
+    if key in ALLOWED_SALES_MODES:
+        return key
+    print(f"⚠️  不明な meta.sales_mode={raw!r} → {DEFAULT_SALES_MODE} として扱います")
+    return DEFAULT_SALES_MODE
 def load_product(path: Path) -> dict:
     if not path.exists():
         sys.exit(f"❌ 入力ファイルが見つかりません: {path}\n   product.example.yaml をコピーして作ってください")
@@ -135,25 +155,33 @@ def build_positioning_block(detected: dict) -> str:
     )
 
 
-def build_slides_prompt(product_yaml_text: str, detected: dict) -> str:
-    """slides.prompt.md に商品情報と訴求軸を差し込む"""
-    template = SLIDES_PROMPT_PATH.read_text(encoding="utf-8")
+def build_slides_prompt(product_yaml_text: str, detected: dict, sales_mode: str) -> str:
+    """slides プロンプトに商品情報と訴求軸を差し込む（モードでテンプレ切替）"""
+    path = SLIDES_PROMPT_ATTACK_PATH if sales_mode == "attack" else SLIDES_PROMPT_STANDARD_PATH
+    if not path.is_file():
+        sys.exit(f"❌ プロンプトが見つかりません: {path}")
+    template = path.read_text(encoding="utf-8")
     prompt = template.replace("{{PRODUCT_YAML}}", product_yaml_text)
     prompt = prompt.replace("{{POSITIONING_BLOCK}}", build_positioning_block(detected))
     return prompt
 
 
-def validate_images(images: list) -> None:
-    """OUTPUT-SPEC.md「検証ルール（生成前）」"""
+def validate_images(images: list, sales_mode: str) -> None:
+    """OUTPUT-SPEC.md「検証ルール（生成前）」— sales_mode で枚数ルール切替"""
     if not isinstance(images, list) or not images:
         sys.exit("❌ images が空または配列ではありません")
 
-    if len(images) < 10:
-        sys.exit(f"❌ 必須セクションが不足: {len(images)}件のみ（10件必要）")
-
-    if len(images) > 10 + MAX_EXTRA:
-        print(f"⚠️  extra が多すぎます。{MAX_EXTRA}件までに切り詰めます")
-        del images[10 + MAX_EXTRA:]
+    if sales_mode == "attack":
+        if len(images) != ATTACK_IMAGE_COUNT:
+            sys.exit(
+                f"❌ attack モードでは images は {ATTACK_IMAGE_COUNT} 要素必須です（現状: {len(images)}）"
+            )
+    else:
+        if len(images) < 10:
+            sys.exit(f"❌ 必須セクションが不足: {len(images)}件のみ（10件必要）")
+        if len(images) > 10 + MAX_EXTRA:
+            print(f"⚠️  extra が多すぎます。{MAX_EXTRA}件までに切り詰めます")
+            del images[10 + MAX_EXTRA:]
 
     for i, img in enumerate(images):
         if not isinstance(img, dict):
@@ -188,8 +216,39 @@ def write_design_json(images: list, style: str, preset: str, design_path: Path) 
         json.dump(design, f, ensure_ascii=False, indent=2)
 
 
-def run_cc_slides(design_path: Path, output_subdir: Path) -> None:
-    """cc-slides の generate.js を subprocess で呼ぶ"""
+def _cc_slides_output_looks_like_capacity_issue(combined: str) -> bool:
+    low = combined.lower()
+    return "503" in combined or "service unavailable" in low or "high demand" in low
+
+
+def _print_next_steps_503(design_path: Path) -> None:
+    print()
+    print(
+        "【次の行動】503 エラーなど画像APIの一時障害の可能性があります。"
+        "約5分後にもう一度スライド生成を実行してください: python3 generate.py"
+    )
+    print(f"（原稿 JSON は保存済み: {design_path}）")
+    print()
+
+
+def _print_next_steps_partial_png(
+    design_path: Path, slides_dir: Path, expected: int, actual: int
+) -> None:
+    print()
+    print(
+        f"【次の行動】PNG が揃っていません（期待 {expected} 枚 / 実際 {actual} 枚）。"
+        "約5〜15分後にもう一度 `python3 generate.py` を実行してください。"
+    )
+    print(
+        f"1枚だけ直す例: python3 regenerate_slide.py --design {design_path} "
+        f"--slide 1 --slides-dir {slides_dir}  （--slide は 1〜{expected}）"
+    )
+    print(f"（原稿 JSON: {design_path}）")
+    print()
+
+
+def run_cc_slides(design_path: Path, output_subdir: Path) -> str:
+    """cc-slides の generate.js を subprocess で呼ぶ。戻り値は stdout+stderr 連結（診断用）。"""
     if not CC_ENGINE.exists():
         sys.exit(
             "❌ cc-slides エンジンが見つかりません。\n"
@@ -205,21 +264,54 @@ def run_cc_slides(design_path: Path, output_subdir: Path) -> None:
         "--out", str(output_subdir),
     ]
     # cc-slides は projectRoot から .env を読む。cwd を CC_SLIDES に
-    result = subprocess.run(cmd, cwd=str(CC_SLIDES))
+    result = subprocess.run(cmd, cwd=str(CC_SLIDES), capture_output=True, text=True)
+    if result.stdout:
+        print(result.stdout, end="")
+    if result.stderr:
+        print(result.stderr, end="", file=sys.stderr)
+    combined = (result.stdout or "") + (result.stderr or "")
+
     if result.returncode != 0:
+        if _cc_slides_output_looks_like_capacity_issue(combined):
+            _print_next_steps_503(design_path)
+        else:
+            print()
+            print(
+                "【次の行動】cc-slides が失敗しました。ログを確認し、数分後に "
+                "`python3 generate.py` を再実行してください。"
+            )
+            print(f"（原稿 JSON: {design_path}）")
+            print()
         sys.exit(f"❌ cc-slides の実行に失敗しました（exit code: {result.returncode}）")
 
+    if _cc_slides_output_looks_like_capacity_issue(combined):
+        _print_next_steps_503(design_path)
 
-def verify_output(output_subdir: Path, expected_count: int) -> None:
+    return combined
+
+
+def verify_output(output_subdir: Path, expected_count: int, design_path: Path) -> None:
     """OUTPUT-SPEC.md「検証ルール（生成後）」"""
     slides_dir = output_subdir / "slides"
     if not slides_dir.exists():
+        print()
+        print("【次の行動】slides フォルダがありません。数分後に `python3 generate.py` を再実行してください。")
+        print(f"（原稿 JSON: {design_path}）")
+        print()
         sys.exit(f"❌ 出力ディレクトリが存在しません: {slides_dir}")
     pngs = sorted(slides_dir.glob("slide-*.png"))
     if len(pngs) != expected_count:
         print(f"⚠️  期待={expected_count} 実際={len(pngs)} 枚（一部失敗の可能性）")
+        _print_next_steps_partial_png(design_path, slides_dir, expected_count, len(pngs))
     for p in pngs:
         if p.stat().st_size == 0:
+            print()
+            print(
+                "【次の行動】空の PNG があります。`python3 regenerate_slide.py` で該当枚を再生成するか、"
+                "数分後に `python3 generate.py` を再実行してください。"
+            )
+            print(f"（原稿 JSON: {design_path}）")
+            print()
             sys.exit(f"❌ 空のPNG: {p}")
     print(f"✅ 出力確認: {len(pngs)} 枚のPNG")
 
@@ -236,6 +328,7 @@ def main():
 
     product = load_product(args.input)
     meta = product.get("meta") or {}
+    sales_mode = resolve_sales_mode(meta)
     style = meta.get("style", DEFAULT_STYLE)
     preset = meta.get("preset", DEFAULT_PRESET)
 
@@ -245,7 +338,7 @@ def main():
         sys.exit(f"❌ 不正な preset: {preset}。許可値: {sorted(ALLOWED_PRESETS)}")
 
     print(f"📄 入力: {args.input.name}")
-    print(f"🎨 style: {style} / preset: {preset}")
+    print(f"🎨 style: {style} / preset: {preset} / sales_mode: {sales_mode}")
 
     product_yaml_text = args.input.read_text(encoding="utf-8")
 
@@ -270,10 +363,10 @@ def main():
         print(f"   理由: {detected.get('reasoning', '')}")
 
     # ─── Step 2: スライド原稿生成 ───
-    prompt = build_slides_prompt(product_yaml_text, detected)
+    prompt = build_slides_prompt(product_yaml_text, detected, sales_mode)
     result = call_claude(prompt, label="slides generation")
     images = result.get("images", [])
-    validate_images(images)
+    validate_images(images, sales_mode)
 
     base_name = meta.get("output_name") or product.get("product", {}).get("name", "pitch")
     # 同一日内の再実行で上書きしないよう、日付に加えて時分秒を付与する
@@ -296,7 +389,7 @@ def main():
         return
 
     run_cc_slides(design_path, output_subdir)
-    verify_output(output_subdir, len(images))
+    verify_output(output_subdir, len(images), design_path)
     print(f"🎉 出力完了: {output_subdir}/slides/")
     print("💡 確認: open " + str(output_subdir / "slides"))
 

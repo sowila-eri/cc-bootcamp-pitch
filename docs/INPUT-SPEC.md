@@ -30,7 +30,8 @@ extra_sections: # 任意
 | `meta.output_name` | 任意 | string | 出力ディレクトリ名 | 省略時 `product.name` から自動生成 |
 | `meta.positioning.primary_angle` | 任意 | string | POSITIONING-SPEC.md の許可値 | 指定があれば**自動検出をスキップ**して固定使用 |
 | `meta.positioning.secondary_angle` | 任意 | string | 同上 | 同上 |
-| `meta.product_kind` | 任意 | string | `info_education` のみ定義済み（オンライン講座・ブートキャンプ・デジタルコンテンツ等）。省略可 | 指定時、`slides.prompt.md` が **trust（伴走担当者主役）** を優先 |
+| `meta.product_kind` | 任意 | string | `info_education` のみ定義済み（オンライン講座・ブートキャンプ・デジタルコンテンツ等）。省略可 | 指定時、Standard で `slides.prompt.md` が **trust（伴走担当者主役）** を優先 |
+| `meta.sales_mode` | 任意 | string | `standard` / `attack` のみ | 省略時 `standard`。`attack` のとき **15枚固定**（`prompts/slides.attack.prompt.md`）。**`extra_sections` は生成に使わない**（入力に残っていても無視） |
 
 > 📌 訴求軸（positioning）は通常 **ヒアリング情報から自動検出** される（POSITIONING-SPEC.md）。
 > `meta.positioning.*` は手動オーバーライド用で、**通常は省略推奨**。
@@ -95,7 +96,7 @@ extra_sections: # 任意
 | `extra_sections[].title` | ✅ | string | 30字以内 | id 11以降 |
 | `extra_sections[].bullets` | ✅ | list[string] | 1〜4項目、各60字以内 | id 11以降 |
 
-最大5枚まで。
+最大5枚まで。**`meta.sales_mode: attack` のときは生成に使わない**（仕様上スキップ）。
 
 ---
 
@@ -108,7 +109,8 @@ Q2: ターゲット（target）
 Q3: オファー（offer）
 Q4: 信頼の証拠（testimonials + instructor）
 Q5: 申込導線（cta）
-Q6: 追加スライド（extra_sections・任意）
+Q6: 追加スライド（extra_sections・任意・**attack 時は生成に未使用**）
+Q6.5: ストーリーの立ち方（meta.sales_mode — standard / attack）
 Q7: スタイル（meta.style — stripe / apple / mckinsey 等）
 
 ---

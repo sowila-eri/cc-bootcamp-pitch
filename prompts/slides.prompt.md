@@ -8,6 +8,7 @@
 > - **視覚構造・スタイル選択・purpose設計**: `docs/DESIGN-SPEC.md`
 >
 > 本プロンプトは「**文体・トーン・purpose生成**」に責務を限定する。
+> **`meta.sales_mode: attack` のとき**、`generate.py` は **`prompts/slides.attack.prompt.md`** を使い、本ファイルは読まれない（15枚固定・高テンポ）。
 > 訴求軸の検出は別プロンプト（`detect_positioning.prompt.md`）が事前に実行済み。
 > 本プロンプトは検出された訴求軸を受け取り、内容と語り口を調整する。
 

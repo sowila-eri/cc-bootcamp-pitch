@@ -54,7 +54,7 @@
 | `style_base` | ✅ | string | cc-slides の STYLES から（stripe等） |
 | `style_description` | 任意 | string | スタイルの追加指示 |
 | `preset` | ✅ | string | `video-slide`（16:9）など |
-| `images` | ✅ | array of SlideObject | 必須10枚 + 可変0〜5枚 = **計10〜15枚** |
+| `images` | ✅ | array of SlideObject | **standard**: 10枚 + 可変0〜5枚（計10〜15）。**attack**: **15枚固定**（`docs/STORY-SPEC.md` §5） |
 
 ### SlideObject
 
@@ -76,9 +76,9 @@
 | `text.sub` | 任意 | string | 40字以内 |
 | `text.other` | ✅ | array of string | 0〜4項目、各60字以内 |
 
-#### images[8]（price）のレイアウト契約（再現性）
+#### images[8]（Standard・`price`）のレイアウト契約（再現性）
 
-一般ルールに加え、**price** は `text` を **左・中央・右・下** の4ゾーンとして解釈する（詳細・例外は `prompts/slides.prompt.md`）。
+一般ルールに加え、**Standard モードの price（`images[8]`）** は `text` を **左・中央・右・下** の4ゾーンとして解釈する（詳細・例外は `prompts/slides.prompt.md`）。
 
 | フィールド | 役割（順序固定） |
 |-----------|-------------------|
@@ -88,6 +88,14 @@
 | `text.other[1]` | **中央**：未来想起・習得後の自分（「本プログラム：」のみのラベル見出しは禁止） |
 | `text.other[2]` | **右列**：**月々・分割を最上行**にし、その下に税抜・税込（`product.price` 由来）。同一要素内で `\n` 改行可 |
 | `text.other[3]` | **下段**：✅ 付きの安心要素（1on1・フォロー・未経験OK 等、YAML / offer と整合） |
+
+#### images[11]（Attack・`attack_price`）のレイアウト契約
+
+**Attack モード**では、価格提示スライドは **`images[11]`**。**上表のスロット意味と同一**（`prompts/slides.attack.prompt.md`）。`beginner_safe` 等の price 上書きルールも **index 11 に適用**。
+
+#### images[12]（Attack・`attack_value`）
+
+**4ゾーン price 契約は適用しない。** 価格正当化・投資対効果を **巨大 `text.main` + 短い `sub` + `other` は最大2要素** でポスター的にまとめる（詳細は `prompts/slides.attack.prompt.md`）。
 
 ### purpose 生成ルール
 
@@ -103,7 +111,9 @@ cc-slides の品質は `purpose` の具体性で決まる。本プロジェク�
 
 ### section と SlideObject の対応
 
-STORY-SPEC.md の10セクション + extra に対応する `images` の順序固定:
+#### Standard（`meta.sales_mode` 省略 or `standard`）
+
+STORY-SPEC.md §2 の10セクション + extra に対応する `images` の順序固定:
 
 | index | section（内部管理） | image-design.json上の対応 |
 |-------|-------------------|--------------------------|
@@ -118,6 +128,14 @@ STORY-SPEC.md の10セクション + extra に対応する `images` の順序固
 | 8  | price          | images[8] |
 | 9  | cta            | images[9] |
 | 10〜14 | extra（任意） | images[10〜14] |
+
+#### Attack（`meta.sales_mode: attack`）
+
+STORY-SPEC.md §5 の15セクション。**常に15要素**。
+
+| index | section（内部管理） |
+|-------|---------------------|
+| 0〜14 | `attack_hook` … `attack_decision`（§5.1 の表に同順） |
 
 cc-slides 自体は section の概念を持たないため、内部管理のみ。
 
@@ -146,7 +164,8 @@ output/{output_name}_{YYYYMMDD}_{HHMMSS}/slides/slide-1.png, slide-2.png, ...
 
 ### 枚数
 
-- 最小10、最大15
+- **standard**: 最小10、最大15
+- **attack**: **15のみ**
 
 ---
 
@@ -154,7 +173,7 @@ output/{output_name}_{YYYYMMDD}_{HHMMSS}/slides/slide-1.png, slide-2.png, ...
 
 ### 生成前（中間JSON生成後・cc-slides 呼び出し前）
 
-1. `images` 配列が10〜15要素
+1. `images` 配列: **standard** なら10〜15要素、**attack** なら**15要素ちょうど**
 2. 各 image に `purpose`, `text.main` が空でない
 3. `text.other` が4項目以下
 4. `style_base` が cc-slides の STYLES に存在する値
@@ -172,6 +191,6 @@ output/{output_name}_{YYYYMMDD}_{HHMMSS}/slides/slide-1.png, slide-2.png, ...
 
 1. 本ファイルを最初に更新する
 2. 影響範囲:
-   - `prompts/slides.prompt.md`: purpose生成テンプレ
-   - `generate.py`: 検証ロジック・section→image マッピング
+   - `prompts/slides.prompt.md` / `prompts/slides.attack.prompt.md`: purpose生成テンプレ
+   - `generate.py`: 検証ロジック・`sales_mode`・section→image マッピング
    - cc-slides 本体への影響有無を確認（あれば別議論）
