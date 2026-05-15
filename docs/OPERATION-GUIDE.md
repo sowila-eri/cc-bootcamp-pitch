@@ -125,6 +125,24 @@ node slides/engine/generate.manual.js \
 | API が全滅している | `python3 generate.py --engine manual` |
 | 緊急で全枚今すぐ欲しい | `python3 generate.py --engine manual` → AI Studio |
 
+## 時間に余裕があるときの最高品質フロー
+
+standard（10枚）と attack（15枚）を**両方生成してスライドを選び組み合わせる**のが、最も売れるスライドになる。
+
+```bash
+# 1. standard で生成
+python3 generate.py --input product.yaml  # meta.sales_mode: standard に変更しておく
+
+# 2. attack で生成
+python3 generate.py --input product.yaml  # meta.sales_mode: attack に変更しておく
+
+# 3. 両方の output を見比べて、良い枚を選んで組み合わせる
+```
+
+**なぜ組み合わせが最強か：** standard は「納得・信頼」重視の構成、attack は「感情・スピード」重視の構成。それぞれ強いスライドが異なる枚に出るため、人間の目で選んで組み合わせると両方の強みが活きる。
+
+---
+
 ### ⚠️ 使ってはいけないエンジン
 
 | エンジン | 理由 |
