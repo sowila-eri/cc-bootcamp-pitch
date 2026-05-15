@@ -164,6 +164,18 @@ problem → empathy → risk → market → solution → differentiator → trus
 | 「文体変えたい」 | `prompts/slides.prompt.md` を編集 → 再生成 |
 | 「構成変えたい」 | `docs/STORY-SPEC.md` を更新 → 関連ファイル追従 |
 
+## エラー発生時の振る舞い
+
+生成中にエラーが発生したとき、**自動で判断して次のフローを提示する**。詳細手順は `docs/OPERATION-GUIDE.md` を参照。
+
+| エラー・状況 | 提示するフロー |
+|---|---|
+| 503 / タイムアウトが数枚出た | Step② 個別再生成（`regenerate_slide.py`）を案内 |
+| 503 / タイムアウトが大半（5枚以上）| Step③ AI Studio 手動生成を案内。Gemini 混雑時は ChatGPT も選択肢として提示 |
+| API が完全に応答しない | `python3 generate.py --engine manual` で手順書を出力し、AI Studio / ChatGPT の手順を案内 |
+| 429 Rate Limit | 少し待って再実行を案内。並列数を下げる提案（`CONCURRENCY=1`）も添える |
+| 生成は成功したが文字化け・ハルシネーション | 同プロンプトで再実行を促す。それでも続く場合はプロンプト末尾に「日本語テキストを一字一句正確に描画してください」を追記する手順を案内 |
+
 ---
 
 ## セッション引き継ぎ（2026-05-15 未明）

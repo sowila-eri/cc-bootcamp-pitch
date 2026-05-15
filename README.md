@@ -76,7 +76,16 @@ meta:
   style: mckinsey   # stripe / apple / google / mckinsey / notion / figma / canva / netflix / nike / muji
 ```
 
-## 困ったとき
+## エラーが出たとき・手動生成したいとき
 
-- エラーが出たら、そのまま Cursor のAIチャットに貼り付け
-- `CLAUDE.md` にツールの全情報あり
+**→ まず [`docs/OPERATION-GUIDE.md`](docs/OPERATION-GUIDE.md) を確認してください。**
+
+よくある状況と対処：
+
+| 状況 | 対処 |
+|---|---|
+| 503 / タイムアウトで一部失敗 | `python3 regenerate_slide.py --slide N` で個別再生成 |
+| API が全滅・急ぎで欲しい | `python3 generate.py --engine manual` → AI Studio / ChatGPT で手動生成 |
+| 文字化け・ハルシネーション | 同じプロンプトをそのまま再実行（確率的に解消）|
+
+詳細な手順・判断フロー・ツール別の使い方は `docs/OPERATION-GUIDE.md` にまとめてあります。
