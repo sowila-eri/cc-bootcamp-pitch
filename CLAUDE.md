@@ -173,7 +173,8 @@ problem → empathy → risk → market → solution → differentiator → trus
 | エラー・状況 | 提示するフロー |
 |---|---|
 | 503 / タイムアウトが数枚出た | Step② 個別再生成（`regenerate_slide.py`）を案内 |
-| 503 / タイムアウトが大半（5枚以上） | Step③ AI Studio 手動生成を案内。Gemini 混雑時は ChatGPT も選択肢として提示 |
+| 503 / タイムアウトが大半（5枚以上）・**急がない場合** | 時間を置いて再試行を提案（深夜〜早朝が安定）|
+| 503 / タイムアウトが大半（5枚以上）・**急ぐ場合** | Step③ AI Studio / ChatGPT 手動生成に即切り替えを案内 |
 | API が完全に応答しない | `python3 generate.py --engine manual` で手順書を出力し、AI Studio / ChatGPT の手順を案内 |
 | 429 Rate Limit | 少し待って再実行を案内。並列数を下げる提案（`CONCURRENCY=1`）も添える |
 
