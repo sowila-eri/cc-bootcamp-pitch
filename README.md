@@ -86,6 +86,6 @@ meta:
 |---|---|
 | 503 / タイムアウトで一部失敗 | `python3 regenerate_slide.py --slide N` で個別再生成 |
 | API が全滅・急ぎで欲しい | `python3 generate.py --engine manual` → AI Studio / ChatGPT で手動生成 |
-| 文字化け・ハルシネーション | 同じプロンプトをそのまま再実行（確率的に解消）|
+| AI Studio / ChatGPT でハルシネーション | 同じプロンプトで再実行・新しいチャットを開く（確率的に解消）|
 
 詳細な手順・判断フロー・ツール別の使い方は `docs/OPERATION-GUIDE.md` にまとめてあります。
